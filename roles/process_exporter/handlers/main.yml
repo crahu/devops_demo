@@ -1,0 +1,4 @@
+- name: restart process_exporter
+  systemd:
+    name: process_exporter
+    state: restarted

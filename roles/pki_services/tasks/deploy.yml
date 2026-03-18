@@ -1,0 +1,59 @@
+
+- name: Deploy certs to Prometheus
+  copy:
+    src: "{{ playbook_dir }}/pki/prometheus/{{ item }}"
+    dest: "/etc/prometheus/{{ item }}"
+    owner: prometheus
+    group: prometheus
+    mode: '0600'
+  loop:
+    - server.key
+    - server.crt
+
+- name: Deploy CA chain to Prometheus
+  copy:
+    src: "{{ playbook_dir }}/pki/ca-chain.crt"
+    dest: "/etc/prometheus/ca.crt"
+    owner: prometheus
+    group: prometheus
+    mode: '0644'
+
+
+- name: Deploy certs to Alertmanager
+  copy:
+    src: "{{ playbook_dir }}/pki/alertmanager/{{ item }}"
+    dest: "/etc/alertmanager/{{ item }}"
+    owner: alertmanager
+    group: alertmanager
+    mode: '0600'
+  loop:
+    - server.key
+    - server.crt
+
+- name: Deploy CA chain to Alertmanager
+  copy:
+    src: "{{ playbook_dir }}/pki/ca-chain.crt"
+    dest: "/etc/alertmanager/ca.crt"
+    owner: alertmanager
+    group: alertmanager
+    mode: '0644'
+
+
+- name: Deploy certs to Grafana
+  copy:
+    src: "{{ playbook_dir }}/pki/grafana/{{ item }}"
+    dest: "/etc/grafana/{{ item }}"
+    owner: grafana
+    group: grafana
+    mode: '0600'
+  loop:
+    - server.key
+    - server.crt
+
+- name: Deploy CA chain to Grafana
+  copy:
+    src: "{{ playbook_dir }}/pki/ca-chain.crt"
+    dest: "/etc/grafana/ca.crt"
+    owner: grafana
+    group: grafana
+    mode: '0644'

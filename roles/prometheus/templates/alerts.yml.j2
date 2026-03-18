@@ -1,0 +1,40 @@
+{% raw %}
+groups:
+  - name: node_alerts
+    rules:
+      - alert: NodeExporterDown
+        expr: up{job="node_exporter"} == 0
+        for: 5s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node exporter nie odpowiada"
+          description: "Instance {{ $labels.instance }} jest niedostępna."
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Wysokie użycie CPU"
+          description: "CPU na {{ $labels.instance }} przekracza 80%."
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 15
+        for: 10s
+        labels:
+         severity: critical
+        annotations:
+         summary: "Mało wolnego miejsca na dysku"
+         description: "Na {{ $labels.instance }} wolne miejsce spadło poniżej 15%."
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 80
+        for: 10s
+        labels:
+         severity: warning
+        annotations:
+         summary: "Wysokie użycie pamięci RAM"
+         description: "Użycie pamięci RAM na {{ $labels.instance }} przekracza 80%."
+{% endraw %}

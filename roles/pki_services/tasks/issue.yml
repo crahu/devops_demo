@@ -1,0 +1,88 @@
+# tasks/issue.yml — GENEROWANIE CERTYFIKATÓW NA KONTROLERZE
+
+- name: Ensure local PKI directories exist
+  file:
+    path: "{{ playbook_dir }}/pki/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Generate private key locally
+  command: >
+    openssl genrsa -out {{ playbook_dir }}/pki/{{ item }}/server.key 2048
+  args:
+    creates: "{{ playbook_dir }}/pki/{{ item }}/server.key"
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Set permissions on private key
+  file:
+    path: "{{ playbook_dir }}/pki/{{ item }}/server.key"
+    mode: '0644'
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Render OpenSSL config locally
+  template:
+    src: openssl-service.cnf.j2
+    dest: "{{ playbook_dir }}/pki/{{ item }}/openssl.cnf"
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Generate CSR locally
+  command: >
+    openssl req -new
+    -key {{ playbook_dir }}/pki/{{ item }}/server.key
+    -out {{ playbook_dir }}/pki/{{ item }}/server.csr
+    -config {{ playbook_dir }}/pki/{{ item }}/openssl.cnf
+  args:
+    creates: "{{ playbook_dir }}/pki/{{ item }}/server.csr"
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Sign certificate locally
+  command: >
+    openssl ca -batch
+    -config /etc/pki/intermediate/openssl-intermediate.cnf
+    -extensions server_cert
+    -days 365
+    -notext
+    -md sha256
+    -in {{ playbook_dir }}/pki/{{ item }}/server.csr
+    -out {{ playbook_dir }}/pki/{{ item }}/server.crt
+  args:
+    creates: "{{ playbook_dir }}/pki/{{ item }}/server.crt"
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Set permissions on certificate
+  file:
+    path: "{{ playbook_dir }}/pki/{{ item }}/server.crt"
+    mode: '0644'
+  loop:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- name: Copy CA chain locally
+  copy:
+    src: "/etc/pki/intermediate/certs/ca-chain.crt"
+    dest: "{{ playbook_dir }}/pki/ca-chain.crt"
+
+- name: Set permissions on CA chain
+  file:
+    path: "{{ playbook_dir }}/pki/ca-chain.crt"
+    mode: '0644'

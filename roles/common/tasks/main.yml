@@ -1,0 +1,19 @@
+- name: Disable password authentication
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^PasswordAuthentication'
+    line: 'PasswordAuthentication no'
+
+- name: Add VM2 entry to /etc/hosts on VM1
+  lineinfile:
+    path: /etc/hosts
+    line: "20.67.245.64 demovnt4"
+    state: present
+  when: inventory_hostname == 'demovnt3'
+
+- name: Add VM1 entry to /etc/hosts on VM2
+  lineinfile:
+    path: /etc/hosts
+    line: "74.234.51.23 demovnt3"
+    state: present
+  when: inventory_hostname == 'demovnt4'

@@ -1,0 +1,21 @@
+[server]
+protocol = https
+http_port = 8443
+domain = {{ ansible_facts['hostname'] }}
+cert_file = /etc/grafana/server.crt
+cert_key = /etc/grafana/server.key
+
+[security]
+admin_user = admin
+admin_password = admin
+
+[analytics]
+reporting_enabled = false
+
+[log]
+mode = console
+level = info
+
+[paths]
+provisioning = /etc/grafana/provisioning
+

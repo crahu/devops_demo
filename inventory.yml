@@ -1,0 +1,21 @@
+all:
+  children:
+    monitoring:
+      hosts:
+        demovnt3:
+          ansible_host: 74.234.51.23
+          ansible_user: demoadmin
+          ansible_ssh_private_key_file: /home/pcadmin/monitoring-ansible/ssh-keys/sshkey_demovnt3.pem
+    application:
+     hosts:
+       demovnt4:
+         ansible_host: 20.67.245.64
+         ansible_user: demoadmin
+         ansible_ssh_private_key_file: /home/pcadmin/monitoring-ansible/ssh-keys/sshkey_demovnt4.pem
+    localhosts:
+     hosts:
+      localhost:
+       ansible_connection: local
+       ansible_become: true
+       ansible_become_method: sudo
+

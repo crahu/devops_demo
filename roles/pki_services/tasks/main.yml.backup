@@ -1,0 +1,7 @@
+- name: Issue certificates for services on CA host
+  import_tasks: issue.yml
+  run_once: true
+
+- name: Deploy certificates to target hosts
+  include_tasks: deploy.yml
+  delegate_to: localhost

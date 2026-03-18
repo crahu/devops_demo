@@ -1,0 +1,79 @@
+- name: Get latest process_exporter release info
+  uri:
+    url: https://api.github.com/repos/ncabatoff/process-exporter/releases/latest
+    return_content: yes
+  register: process_release
+
+- name: Set latest version fact
+  set_fact:
+    process_exporter_version: "{{ process_release.json.tag_name | regex_replace('^v', '') }}"
+
+- name: Create process_exporter user
+  user:
+    name: process_exporter
+    shell: /usr/sbin/nologin
+
+- name: Download process_exporter
+  get_url:
+    url: "https://github.com/ncabatoff/process-exporter/releases/download/v{{ process_exporter_version }}/process-exporter-{{ process_exporter_version }}.linux-amd64.tar.gz"
+    dest: /tmp/process_exporter.tar.gz
+    mode: '0644'
+  check_mode: no
+
+- name: Extract process_exporter
+  unarchive:
+    src: /tmp/process_exporter.tar.gz
+    dest: /opt/
+    remote_src: yes
+  check_mode: no
+
+- name: Install binary
+  copy:
+    src: "/opt/process-exporter-{{ process_exporter_version }}.linux-amd64/process-exporter"
+    dest: /usr/local/bin/process-exporter
+    mode: '0755'
+    remote_src: yes
+
+- name: Create config directory
+  file:
+    path: /etc/process-exporter
+    state: directory
+
+- name: Create config file
+  copy:
+    dest: /etc/process-exporter/config.yml
+    content: |
+      process_names:
+        - name: "sshd"
+          cmdline:
+            - "sshd"
+        - name: "systemd"
+          cmdline:
+            - "systemd"
+  notify: restart process_exporter
+
+- name: Create systemd service
+  copy:
+    dest: /etc/systemd/system/process_exporter.service
+    content: |
+      [Unit]
+      Description=Process Exporter
+      After=network.target
+
+      [Service]
+      User=process_exporter
+      ExecStart=/usr/local/bin/process-exporter -config.path /etc/process-exporter/config.yml
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: restart process_exporter
+
+- name: Reload systemd units
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start service
+  systemd:
+    name: process_exporter
+    enabled: yes
+    state: started

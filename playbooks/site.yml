@@ -1,0 +1,29 @@
+- hosts: monitoring,application
+  become: yes
+  roles:
+    - common
+    - node_exporter
+    - process_exporter
+
+- hosts: monitoring
+  become: yes
+  roles:
+    - prometheus
+    - alertmanager
+    - grafana
+
+- hosts: localhost
+  become: yes
+  tasks:
+    - name: Generate certificates locally
+      include_role:
+        name: pki_services
+        tasks_from: issue.yml
+
+- hosts: monitoring
+  become: yes
+  tasks:
+    - name: Deploy certificates to remote hosts
+      include_role:
+        name: pki_services
+        tasks_from: deploy.yml
